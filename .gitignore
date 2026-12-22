@@ -1,0 +1,7 @@
+node_modules/
+lib/
+dist/
+.jsii
+tsconfig.json
+pdk.out/
+.DS_Store
