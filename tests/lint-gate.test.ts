@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { repoRoot, run } from "./helpers";
 
 const eslint = (...args: string[]) =>
@@ -20,9 +20,37 @@ describe("eslint gate", () => {
   }, 60_000);
 });
 
-const tsc = (...args: string[]) => run(["node", join(repoRoot, "node_modules/.bin/tsc"), ...args]);
+// The pinned TypeScript 6.0.3 compiler, invoked by path: node_modules/.bin/tsc
+// resolves to jsii's bundled TypeScript 7 (@typescript/native) instead.
+const tsc = (...args: string[]) =>
+  run(["node", join(repoRoot, "node_modules/typescript/bin/tsc"), ...args]);
 
 describe("type-check gate", () => {
+  test("type_check_covers_every_src_and_tests_file", async () => {
+    const result = tsc("--listFilesOnly", "-p", "tsconfig.dev.json");
+    expect(result.exitCode).toBe(0);
+    const listed = new Set(
+      result.stdout
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith(repoRoot + "/"))
+        .map((line) => relative(repoRoot, line)),
+    );
+    const expected: string[] = [];
+    for (const pattern of ["src/**/*.ts", "tests/**/*.ts"]) {
+      for await (const file of new Bun.Glob(pattern).scan({ cwd: repoRoot })) {
+        // Fixtures fail on purpose and are excluded from the type check.
+        if (!file.startsWith("tests/fixtures/")) {
+          expected.push(file);
+        }
+      }
+    }
+    expect(expected.length).toBeGreaterThan(0);
+    for (const file of expected.sort()) {
+      expect(listed.has(file) ? file : `missing: ${file}`).toBe(file);
+    }
+  }, 60_000);
+
   test("type_check_passes_on_src_and_tests", () => {
     const result = tsc("--noEmit", "-p", "tsconfig.dev.json");
     expect(result.stdout + result.stderr).toBe("");

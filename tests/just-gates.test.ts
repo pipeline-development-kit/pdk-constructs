@@ -86,8 +86,26 @@ describe("just ci gates", () => {
   test("lint_runs_eslint_and_the_type_check", () => {
     expect(bodyLines("lint")).toEqual([
       "node node_modules/.bin/eslint --max-warnings=0 src tests",
-      "node node_modules/.bin/tsc --noEmit -p tsconfig.dev.json",
+      "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.dev.json",
     ]);
+  });
+
+  test("lint_type_check_runs_typescript_6_0_3", () => {
+    // Run the lint recipe's own tsc invocation with --version, so the test
+    // follows whatever compiler the gate actually uses.
+    const line = bodyLines("lint").find((l) => /\btsc\b/.test(l));
+    expect(line).toBeDefined();
+    const invocation = (line ?? "").split(" ").filter((part) => part !== "");
+    const tscIndex = invocation.findIndex((part) => /(^|\/)tsc$/.test(part));
+    expect(tscIndex).toBeGreaterThan(0);
+    const result = run([...invocation.slice(0, tscIndex + 1), "--version"]);
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.trim()).toBe("Version 6.0.3");
+  });
+
+  test("package_lint_script_matches_the_lint_recipe", async () => {
+    const pkg = (await readJson("package.json")) as { scripts?: Record<string, string> };
+    expect(pkg.scripts?.lint).toBe(bodyLines("lint").join(" && "));
   });
 
   test("build_fails_on_jsii_warnings", () => {
@@ -99,6 +117,15 @@ describe("just ci gates", () => {
       "CI=true bun test --coverage",
       "sh tests/sync-spec.test.sh",
     ]);
+  });
+
+  test("bunfig_excludes_test_helpers_from_coverage", async () => {
+    const config = Bun.TOML.parse(await readText("bunfig.toml")) as {
+      test?: { coveragePathIgnorePatterns?: string | string[] };
+    };
+    const patterns = [config.test?.coveragePathIgnorePatterns ?? []].flat();
+    expect(patterns.some((p) => new Bun.Glob(p).match("tests/helpers.ts"))).toBe(true);
+    expect(patterns.some((p) => new Bun.Glob(p).match("src/index.ts"))).toBe(false);
   });
 
   test("bunfig_coverage_threshold_is_at_least_90_percent_lines", async () => {
