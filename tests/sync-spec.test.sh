@@ -1,5 +1,6 @@
 #!/bin/sh
-# Contract tests for scripts/sync-spec.sh (the spec.lock / sync-spec contract).
+# Contract tests for scripts/sync-spec.sh (the spec.lock / sync-spec contract),
+# plus the cross-check that `just test-all` runs the bun suite.
 # POSIX sh, no network: every case builds its fixture tarball at test time and
 # passes it through PDK_SPEC_TARBALL.
 set -u
@@ -359,6 +360,34 @@ committed_spec_lock_is_unpinned() {
   assert_contains "$output" "$UNPINNED_MESSAGE" "just sync-spec prints unpinned message"
 }
 
+# Cross-check: the bun suite (tests/just-gates.test.ts) pins every test-all
+# line, including the one that runs this shell suite, but it cannot guard the
+# line that runs bun itself: `|| true`, a `-` prefix or deleting that line
+# silences the bun suite and its guard together. So this suite, run from a
+# different test-all line, asserts that test-all runs the bun suite exactly.
+test_all_runs_the_bun_suite() {
+  bun_line="CI=true bun test --coverage"
+  dump=$(cd "$REPO_ROOT" && just --dump --dump-format json) || {
+    fail "just --dump failed"
+    return
+  }
+  lines=$(printf '%s' "$dump" | node -e '
+    let text = "";
+    process.stdin.on("data", (chunk) => (text += chunk));
+    process.stdin.on("end", () => {
+      const recipe = JSON.parse(text).recipes["test-all"];
+      for (const line of recipe ? recipe.body : []) {
+        console.log(line.map((part) => (typeof part === "string" ? part : "{{interpolation}}")).join(""));
+      }
+    });
+  ') || {
+    fail "could not read test-all from just --dump"
+    return
+  }
+  count=$(printf '%s\n' "$lines" | grep -cxF -- "$bun_line")
+  assert_eq 1 "$count" "test-all runs exactly '$bun_line' once (body: $lines)"
+}
+
 if [ ! -f "$SCRIPT" ]; then
   echo "FAIL: $SCRIPT does not exist"
   exit 1
@@ -379,6 +408,7 @@ run_case archive_without_conformance_fails_without_touching_vendor
 run_case download_failure_requests_release_asset_and_leaves_vendor_untouched
 run_case script_is_the_canonical_adr_015_copy
 run_case committed_spec_lock_is_unpinned
+run_case test_all_runs_the_bun_suite
 
 printf '\nsync-spec: %d passed, %d failed\n' "$passed" "$failed"
 [ "$failed" -eq 0 ]
