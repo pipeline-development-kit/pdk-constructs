@@ -2,9 +2,6 @@
 
 set shell := ["sh", "-eu", "-c"]
 
-jsii := "node node_modules/.bin/jsii"
-eslint := "node node_modules/.bin/eslint"
-
 # List the recipes.
 default:
     @just --list
@@ -21,7 +18,7 @@ install:
 
 # Compile with jsii; any compiler warning fails the build.
 build:
-    {{jsii}} --fail-on-warnings
+    node node_modules/.bin/jsii --fail-on-warnings
 
 # Run the unit, snapshot, property and contract tests.
 test:
@@ -29,8 +26,9 @@ test:
     sh tests/sync-spec.test.sh
 
 # Run every test with the coverage gate (no affected-only filter exists yet).
+# CI=true makes bun fail on missing snapshots instead of writing them.
 test-all:
-    bun test --coverage
+    CI=true bun test --coverage
     sh tests/sync-spec.test.sh
 
 # Re-record snapshots and print the diff. Never run in CI.
@@ -45,9 +43,11 @@ e2e:
 mutants:
     @echo "mutants: nothing to do yet; cargo-mutants targets the Rust crates in pdk-cli and pdk-synth-github, not this repository."
 
-# eslint with TypeScript rules (clippy and rustfmt do not apply: no Rust here).
+# eslint with TypeScript rules, then the type check of src/ and tests/
+# (clippy and rustfmt do not apply: no Rust here).
 lint:
-    {{eslint}} --max-warnings=0 src tests
+    node node_modules/.bin/eslint --max-warnings=0 src tests
+    node node_modules/.bin/tsc --noEmit -p tsconfig.dev.json
 
 # Vendor the pdk-spec release pinned in spec.lock into vendor/spec/.
 sync-spec:
