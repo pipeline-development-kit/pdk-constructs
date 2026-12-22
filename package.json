@@ -1,0 +1,48 @@
+{
+  "name": "pipeline-dev-kit",
+  "version": "0.0.0",
+  "description": "Construct library for authoring CI/CD pipelines with pdk.",
+  "license": "Apache-2.0",
+  "private": true,
+  "author": {
+    "name": "pipeline-development-kit",
+    "url": "https://github.com/pipeline-development-kit"
+  },
+  "homepage": "https://github.com/pipeline-development-kit/pdk-constructs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pipeline-development-kit/pdk-constructs.git"
+  },
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "files": [
+    "lib",
+    ".jsii"
+  ],
+  "engines": {
+    "node": "^22.13.0"
+  },
+  "packageManager": "bun@1.3.13",
+  "scripts": {
+    "build": "jsii --fail-on-warnings",
+    "lint": "eslint --max-warnings=0 src tests"
+  },
+  "jsii": {
+    "outdir": "dist",
+    "targets": {},
+    "excludeTypescript": [
+      "tests"
+    ],
+    "tsc": {
+      "rootDir": "src",
+      "outDir": "lib"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "jsii": "7.1.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0"
+  }
+}
