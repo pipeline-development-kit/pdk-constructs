@@ -33,6 +33,8 @@ just ci          # exactly what CI runs
 just sync-spec   # vendor the pdk-spec release pinned in spec.lock into vendor/spec/
 ```
 
+`scripts/sync-spec.sh` is a byte-identical copy of pdk-cli's (pdk-spec ADR 015, pinned by its SHA-256 in `tests/sync-spec.test.sh`); change it there first.
+
 Builds currently run on the host toolchain (Node 22 and Bun). Building inside the `jsii/superchain` container, together with jsii-pacmak for the other languages, is deferred to WP-20.
 
 Supported `pdk-spec` versions: none pinned yet (`spec.lock` is unpinned until pdk-spec v0.1.0 is tagged).
