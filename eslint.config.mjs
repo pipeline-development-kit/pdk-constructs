@@ -9,7 +9,7 @@ export default tseslint.config(
       "lib/",
       "dist/",
       "vendor/",
-      "tests/fixtures/lint/",
+      "tests/fixtures/",
       "**/*.js",
       "**/*.d.ts",
     ],
