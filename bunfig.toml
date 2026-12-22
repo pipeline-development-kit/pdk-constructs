@@ -1,0 +1,4 @@
+[test]
+# Spec "Coverage and quality gates": line coverage for jsii packages >= 90%.
+coverageThreshold = { lines = 0.9, functions = 0.9 }
+coverageSkipTestFiles = true
