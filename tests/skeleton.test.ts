@@ -47,7 +47,7 @@ describe("ci workflow", () => {
     expect(Object.keys(wf.on).sort()).toEqual(["pull_request", "push"]);
     expect(wf.on.push).toEqual({ branches: ["main"] });
     expect(Object.keys(wf.jobs)).toEqual(["ci"]);
-    const steps = wf.jobs.ci!.steps;
+    const steps = wf.jobs.ci?.steps ?? [];
     expect(steps.some((s) => s.run?.trim() === "just ci")).toBe(true);
     const setupNode = steps.find((s) => s.uses?.startsWith("actions/setup-node@"));
     expect(setupNode?.with?.["node-version-file"]).toBe(".node-version");
