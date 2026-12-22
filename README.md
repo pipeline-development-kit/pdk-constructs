@@ -21,6 +21,24 @@ Part of the [pipeline-development-kit](https://github.com/pipeline-development-k
 
 TypeScript with jsii, Bun for installs, scripts and `bun test`; Node 22 LTS must also be installed for jsii (ADR 012). jsii-pacmak runs in the jsii superchain container in CI.
 
+## Development
+
+Install Node 22 LTS (see `.node-version`), Bun (version in `package.json` `packageManager`) and `just`, then:
+
+```sh
+just bootstrap   # check toolchains, install pinned dependencies
+just test        # bun test plus the sync-spec contract tests
+just lint        # eslint with TypeScript rules, then tsc --noEmit on src/ and tests/
+just ci          # exactly what CI runs
+just sync-spec   # vendor the pdk-spec release pinned in spec.lock into vendor/spec/
+```
+
+`scripts/sync-spec.sh` is a byte-identical copy of pdk-cli's (pdk-spec ADR 015, pinned by its SHA-256 in `tests/sync-spec.test.sh`); change it there first.
+
+Builds currently run on the host toolchain (Node 22 and Bun). Building inside the `jsii/superchain` container, together with jsii-pacmak for the other languages, is deferred to WP-20.
+
+Supported `pdk-spec` versions: none pinned yet (`spec.lock` is unpinned until pdk-spec v0.1.0 is tagged).
+
 ## Licence
 
-Apache-2.0. The `LICENSE` file is added in work package 01.
+Apache-2.0; see [LICENSE](LICENSE).
