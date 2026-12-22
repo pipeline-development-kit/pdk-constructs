@@ -47,7 +47,7 @@ mutants:
 # (clippy and rustfmt do not apply: no Rust here).
 lint:
     node node_modules/.bin/eslint --max-warnings=0 src tests
-    node node_modules/.bin/tsc --noEmit -p tsconfig.dev.json
+    node node_modules/typescript/bin/tsc --noEmit -p tsconfig.dev.json
 
 # Vendor the pdk-spec release pinned in spec.lock into vendor/spec/.
 sync-spec:
