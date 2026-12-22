@@ -28,10 +28,12 @@ Install Node 22 LTS (see `.node-version`), Bun (version in `package.json` `packa
 ```sh
 just bootstrap   # check toolchains, install pinned dependencies
 just test        # bun test plus the sync-spec contract tests
-just lint        # eslint with TypeScript rules
+just lint        # eslint with TypeScript rules, then tsc --noEmit on src/ and tests/
 just ci          # exactly what CI runs
 just sync-spec   # vendor the pdk-spec release pinned in spec.lock into vendor/spec/
 ```
+
+Builds currently run on the host toolchain (Node 22 and Bun). Building inside the `jsii/superchain` container, together with jsii-pacmak for the other languages, is deferred to WP-20.
 
 Supported `pdk-spec` versions: none pinned yet (`spec.lock` is unpinned until pdk-spec v0.1.0 is tagged).
 
