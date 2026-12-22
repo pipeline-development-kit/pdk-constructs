@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, test } from "bun:test";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { readJson, repoRoot, run, type RunResult } from "./helpers";
 import * as pdk from "../src";
@@ -21,6 +22,8 @@ interface Manifest {
 let compile: RunResult;
 
 beforeAll(() => {
+  // Never let a stale manifest from an earlier build satisfy these tests.
+  rmSync(join(repoRoot, ".jsii"), { force: true });
   compile = run(["node", join(repoRoot, "node_modules/.bin/jsii"), "--fail-on-warnings"]);
 }, 120_000);
 

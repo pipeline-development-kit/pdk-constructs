@@ -211,7 +211,12 @@ any_mismatch_leaves_vendor_untouched() {
 
 committed_spec_lock_is_unpinned() {
   compact=$(tr -d ' \t\r\n' <"$REPO_ROOT/spec.lock" 2>/dev/null)
-  assert_eq '{"version":null,"sha256":null}' "$compact" "committed spec.lock is unpinned"
+  if [ "$compact" != '{"version":null,"sha256":null}' ]; then
+    # Never run the real sync against the real repository once the lock is
+    # pinned: that would download and rewrite vendor/spec/ during tests.
+    fail "committed spec.lock is pinned ($compact); update this test when pinning"
+    return
+  fi
   output=$(cd "$REPO_ROOT" && just sync-spec 2>&1)
   status=$?
   assert_eq 0 "$status" "just sync-spec exits 0"
