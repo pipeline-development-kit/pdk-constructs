@@ -1,0 +1,26 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`jsii jsii_manifest_surface_snapshot 1`] = `
+{
+  "license": "Apache-2.0",
+  "name": "pipeline-dev-kit",
+  "schema": "jsii/0.10.0",
+  "submodules": {
+    "pipeline-dev-kit.github": {
+      "locationInModule": {
+        "filename": "src/index.ts",
+        "line": 4,
+      },
+      "symbolId": "src/github/index:",
+    },
+    "pipeline-dev-kit.patterns": {
+      "locationInModule": {
+        "filename": "src/index.ts",
+        "line": 5,
+      },
+      "symbolId": "src/patterns/index:",
+    },
+  },
+  "types": {},
+}
+`;
